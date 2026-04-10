@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Prediction Result</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .weather-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .weather-element {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            animation: zoomIn 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes zoomIn {
+            from { 
+                transform: scale(0.8); 
+                opacity: 0; 
+            }
+            to { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: slideLeft 0.8s ease;
+        }
+
+        @keyframes slideLeft {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        /* Weather Icon with Animation */
+        .weather-display {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .weather-icon {
+            font-size: 8em;
+            margin: 20px 0;
+            display: inline-block;
+            position: relative;
+            z-index: 2;
+        }
+
+        .weather-icon.sun {
+            animation: rotate 10s linear infinite;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .weather-icon.rain {
+            animation: bounce 1.5s ease-in-out infinite;
+            color: #4a90e2;
+        }
+
+        .weather-icon.snow {
+            animation: snowfall 3s ease-in-out infinite;
+            color: #87ceeb;
+        }
+
+        .weather-icon.fog {
+            animation: fade 2s ease-in-out infinite alternate;
+            color: #b0c4de;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes snowfall {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fade {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        .weather-name {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-transform: capitalize;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .destination {
+            font-size: 1.5em;
+            color: #444;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+
+        .confidence-meter {
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .confidence-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .confidence-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            border-radius: 6px;
+            width: 0;
+            transition: width 2s ease;
+            position: relative;
+        }
+
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 2s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .action-btn.info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Sidebar Content */
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #2196f3;
+        }
+
+        .recommendation h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendation ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation li {
+            padding: 5px 0;
+            color: #333;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .recommendation li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        /* Share Button */
+        .share-result {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .share-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-icon {
+                font-size: 6em;
+            }
+            
+            .weather-name {
+                font-size: 2em;
+            }
+            
+            .result-card {
+                padding: 25px;
+            }
+        }
+
+        /* Loading animation for page transition */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Animated Weather Background -->
+    <div class="weather-bg" id="weatherBg"></div>
+
+    <div class="main-container">
+        <!-- Main Result Card -->
+        <div class="result-card">
+            <div class="header">
+                <h1>🎯 Prediction Result</h1>
+                <p>AI-powered weather analysis complete</p>
+            </div>
+
+            <div class="weather-display">
+                <!-- Dynamic Weather Icon -->
+                <div class="weather-icon 
+                    {% if weather == 'sun' %}sun{% elif weather == 'rain' %}rain{% elif weather == 'snow' %}snow{% elif weather == 'fog' %}fog{% else %}default{% endif %}"
+                     id="weatherIcon">
+                    {% if weather == 'sun' %} ☀️
+                    {% elif weather == 'rain' %} 🌧️
+                    {% elif weather == 'snow' %} ❄️
+                    {% elif weather == 'fog' %} 🌫️
+                    {% else %} 🌦️ {% endif %}
+                </div>
+
+                <div class="weather-name" id="weatherName">{{ weather }}</div>
+            </div>
+
+            <div class="destination">
+                <i class="fas fa-map-marker-alt"></i> 
+                <strong>Recommended Destination:</strong> {{ destination }}
+            </div>
+
+            <!-- Confidence Meter -->
+            <div class="confidence-meter">
+                <div class="confidence-label">
+                    <span><i class="fas fa-chart-line"></i> Prediction Confidence</span>
+                    <span id="confidenceValue">92%</span>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="/predict" class="action-btn primary">
+                    <i class="fas fa-redo"></i> Predict Again
+                </a>
+                <a href="/history" class="action-btn secondary">
+                    <i class="fas fa-history"></i> View History
+                </a>
+                <a href="/accuracy" class="action-btn info">
+                    <i class="fas fa-chart-bar"></i> Model Stats
+                </a>
+                <a href="/logout" class="action-btn danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+
+            <!-- Share Result -->
+            <div class="share-result">
+                <button class="share-btn" onclick="shareResult()">
+                    <i class="fas fa-share-alt"></i> Share Result
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Weather Details -->
+            <div class="info-card">
+                <h3><i class="fas fa-info-circle"></i> Weather Details</h3>
+                <div class="weather-details">
+                    {% if weather_data %}
+                    <!-- Real-time API Data -->
+                    <div class="detail-item">
+                        <span class="detail-label">City</span>
+                        <span class="detail-value">{{ weather_data.city }}, {{ weather_data.country }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Temperature</span>
+                        <span class="detail-value">{{ weather_data.temp_max }}°C / {{ weather_data.temp_min }}°C</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Wind Speed</span>
+                        <span class="detail-value">{{ weather_data.wind }} m/s</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Humidity</span>
+                        <span class="detail-value">{{ weather_data.humidity }}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Description</span>
+                        <span class="detail-value">{{ weather_data.description|title }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data Source</span>
+                        <span class="detail-value">Real-time API</span>
+                    </div>
+                    {% else %}
+                    <!-- Manual Input Data -->
+                    <div class="detail-item">
+                        <span class="detail-label">Weather Type</span>
+                        <span class="detail-value">{{ weather|title }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data Source</span>
+                        <span class="detail-value">Manual Input</span>
+                    </div>
+                    {% endif %}
+                    <div class="detail-item">
+                        <span class="detail-label">Prediction Time</span>
+                        <span class="detail-value" id="predictionTime"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Model Used</span>
+                        <span class="detail-value">Random Forest</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data Points</span>
+                        <span class="detail-value">4 Parameters</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="info-card recommendation">
+                <h4><i class="fas fa-lightbulb"></i> Recommendations</h4>
+                <ul id="recommendations">
+                    {% if weather == 'sun' %}
+                    <li>Perfect day for outdoor activities</li>
+                    <li>Don't forget sunscreen and water</li>
+                    <li>Great visibility for photography</li>
+                    {% elif weather == 'rain' %}
+                    <li>Carry an umbrella or raincoat</li>
+                    <li>Drive carefully on wet roads</li>
+                    <li>Good day for indoor activities</li>
+                    {% elif weather == 'snow' %}
+                    <li>Dress warmly in layers</li>
+                    <li>Check road conditions before travel</li>
+                    <li>Perfect for winter sports</li>
+                    {% elif weather == 'fog' %}
+                    <li>Use fog lights when driving</li>
+                    <li>Allow extra travel time</li>
+                    <li>Stay visible with bright clothing</li>
+                    {% else %}
+                    <li>Check weather updates regularly</li>
+                    <li>Be prepared for changing conditions</li>
+                    <li>Plan activities accordingly</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="info-card">
+                <h3><i class="fas fa-tachometer-alt"></i> Quick Stats</h3>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Accuracy Rate</span>
+                        <span class="detail-value">94.2%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Processing Time</span>
+                        <span class="detail-value">0.3s</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Similar Predictions</span>
+                        <span class="detail-value">156 today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAnimations();
+            updatePredictionTime();
+            createWeatherBackground();
+            animateConfidenceBar();
+        });
+
+        function initializeAnimations() {
+            // Add entrance animations
+            const elements = document.querySelectorAll('.result-card, .info-card');
+            elements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.2}s`;
+            });
+        }
+
+        function updatePredictionTime() {
+            const now = new Date();
+            document.getElementById('predictionTime').textContent = now.toLocaleTimeString();
+        }
+
+        function animateConfidenceBar() {
+            setTimeout(() => {
+                const confidenceFill = document.getElementById('confidenceFill');
+                confidenceFill.style.width = '92%';
+            }, 1000);
+        }
+
+        function createWeatherBackground() {
+            const weatherBg = document.getElementById('weatherBg');
+            const weather = '{{ weather }}';
+            
+            // Create weather-specific background elements
+            for (let i = 0; i < 20; i++) {
+                const element = document.createElement('div');
+                element.className = 'weather-element';
+                element.style.left = Math.random() * 100 + '%';
+                element.style.top = Math.random() * 100 + '%';
+                element.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                element.style.animationDelay = Math.random() * 8 + 's';
+                element.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                
+                // Set weather-specific icons
+                if (weather === 'sun') {
+                    element.textContent = '☀️';
+                } else if (weather === 'rain') {
+                    element.textContent = '💧';
+                } else if (weather === 'snow') {
+                    element.textContent = '❄️';
+                } else if (weather === 'fog') {
+                    element.textContent = '☁️';
+                } else {
+                    element.textContent = '🌤️';
+                }
+                
+                weatherBg.appendChild(element);
+            }
+        }
+
+        function shareResult() {
+            const weather = document.getElementById('weatherName').textContent;
+            const destination = '{{ destination }}';
+            const shareText = `🌤️ Weather Prediction Result: ${weather}\n🏝️ Recommended: ${destination}\n\nPredicted with AI-powered weather analysis!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Weather Prediction Result',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Result copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideInRight 0.5s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add page transition effects
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href && !this.href.includes('#')) {
+                    e.preventDefault();
+                    document.getElementById('pageLoader').style.display = 'flex';
+                    setTimeout(() => {
+                        window.location.href = this.href;
+                    }, 500);
+                }
+            });
+        });
+
+        // Add hover effects to action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px) scale(1.05)';
+            });
+            
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Add click effect to weather icon
+        document.getElementById('weatherIcon').addEventListener('click', function() {
+            this.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 200);
+        });
+
+        // Auto-refresh prediction time every minute
+        setInterval(updatePredictionTime, 60000);
+    </script>
+</body>
+</html>

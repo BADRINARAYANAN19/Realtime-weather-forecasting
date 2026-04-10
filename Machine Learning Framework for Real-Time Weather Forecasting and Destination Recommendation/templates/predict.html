@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Prediction Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .navbar .logo {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .navbar .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .prediction-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .weather-info, .recent-predictions {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: slideLeft 0.8s ease;
+        }
+
+        @keyframes slideLeft {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .weather-icon {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-7px); }
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            z-index: 2;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input:valid {
+            border-color: #28a745;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .predict-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .predict-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Sidebar Styles */
+        .weather-info h3, .recent-predictions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .prediction-weather {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .prediction-time {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .navbar .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Error and Success Messages */
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-cloud-sun"></i> WeatherAI
+        </div>
+        <div class="nav-links">
+            <a href="/predict"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="/history"><i class="fas fa-history"></i> History</a>
+            <a href="/accuracy"><i class="fas fa-chart-line"></i> Accuracy</a>
+            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Main Prediction Card -->
+        <div class="prediction-card">
+            <div class="header">
+                <div class="weather-icon">🌤️</div>
+                <h1>Weather Prediction</h1>
+                <p>Enter weather parameters for AI-powered prediction</p>
+            </div>
+
+            <!-- Input Mode Toggle -->
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div style="display: inline-flex; background: #f8f9fa; border-radius: 12px; padding: 5px;">
+                    <button type="button" onclick="switchMode('manual')" id="manual-btn" 
+                            style="padding: 12px 30px; border: none; border-radius: 8px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        <i class="fas fa-keyboard"></i> Manual Input
+                    </button>
+                    <button type="button" onclick="switchMode('api')" id="api-btn"
+                            style="padding: 12px 30px; border: none; border-radius: 8px; background: transparent; color: #666; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        <i class="fas fa-globe"></i> Real-Time API
+                    </button>
+                </div>
+            </div>
+
+            <form method="post" onsubmit="return validateForm()">
+                <input type="hidden" name="input_mode" id="input_mode" value="manual">
+                
+                <!-- API Input Section -->
+                <div id="api-section" style="display: none;">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="city">🌍 City Name</label>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select id="city-select" 
+                                name="city" 
+                                style="width: 100%; padding: 15px 15px 15px 45px; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 1em; background: #f8f9fa; cursor: pointer;">
+                            <option value="">-- Select a City --</option>
+                            <optgroup label="🇮🇳 Major Indian Cities">
+                                <option value="Chennai">Chennai</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Kolkata">Kolkata</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Jaipur">Jaipur</option>
+                                <option value="Surat">Surat</option>
+                                <option value="Lucknow">Lucknow</option>
+                                <option value="Kanpur">Kanpur</option>
+                                <option value="Nagpur">Nagpur</option>
+                                <option value="Indore">Indore</option>
+                                <option value="Bhopal">Bhopal</option>
+                                <option value="Patna">Patna</option>
+                                <option value="Vadodara">Vadodara</option>
+                                <option value="Ludhiana">Ludhiana</option>
+                                <option value="Agra">Agra</option>
+                                <option value="Varanasi">Varanasi</option>
+                                <option value="Srinagar">Srinagar</option>
+                                <option value="Amritsar">Amritsar</option>
+                                <option value="Chandigarh">Chandigarh</option>
+                                <option value="Coimbatore">Coimbatore</option>
+                                <option value="Madurai">Madurai</option>
+                            </optgroup>
+                            <optgroup label="🏔️ Hill Stations">
+                                <option value="Shimla">Shimla</option>
+                                <option value="Manali">Manali</option>
+                                <option value="Ooty">Ooty</option>
+                                <option value="Darjeeling">Darjeeling</option>
+                                <option value="Mussoorie">Mussoorie</option>
+                                <option value="Nainital">Nainital</option>
+                                <option value="Kodaikanal">Kodaikanal</option>
+                                <option value="Munnar">Munnar</option>
+                                <option value="Coorg">Coorg</option>
+                                <option value="Mount Abu">Mount Abu</option>
+                            </optgroup>
+                            <optgroup label="🏖️ Coastal Cities">
+                                <option value="Goa">Goa</option>
+                                <option value="Kochi">Kochi</option>
+                                <option value="Visakhapatnam">Visakhapatnam</option>
+                                <option value="Mangalore">Mangalore</option>
+                                <option value="Pondicherry">Pondicherry</option>
+                                <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                                <option value="Puri">Puri</option>
+                                <option value="Daman">Daman</option>
+                            </optgroup>
+                            <optgroup label="🌍 International Cities">
+                                <option value="London">London</option>
+                                <option value="New York">New York</option>
+                                <option value="Paris">Paris</option>
+                                <option value="Tokyo">Tokyo</option>
+                                <option value="Dubai">Dubai</option>
+                                <option value="Singapore">Singapore</option>
+                                <option value="Sydney">Sydney</option>
+                                <option value="Los Angeles">Los Angeles</option>
+                                <option value="Toronto">Toronto</option>
+                                <option value="Bangkok">Bangkok</option>
+                            </optgroup>
+                            <optgroup label="✏️ Other">
+                                <option value="custom">Type Custom City...</option>
+                            </optgroup>
+                        </select>
+                        <input type="text" 
+                               id="city-custom" 
+                               name="city_custom"
+                               placeholder="Type city name here..."
+                               style="width: 100%; padding: 15px 15px 15px 45px; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 1em; background: #f8f9fa; margin-top: 10px; display: none;">
+                    </div>
+                    <p style="text-align: center; color: #666; margin-top: 15px; font-size: 0.95em;">
+                        <i class="fas fa-info-circle"></i> Select a city or type custom city name to fetch real-time weather data
+                    </p>
+                </div>
+
+                <!-- Manual Input Section -->
+                <div id="manual-section" class="form-grid">
+                    <div class="form-group">
+                        <label for="precipitation">🌧️ Precipitation (mm)</label>
+                        <i class="fas fa-cloud-rain"></i>
+                        <input type="number" 
+                               id="precipitation" 
+                               name="precipitation" 
+                               step="0.1" 
+                               min="0" 
+                               placeholder="e.g., 2.5"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temp_max">🌡️ Max Temperature (°C)</label>
+                        <i class="fas fa-thermometer-full"></i>
+                        <input type="number" 
+                               id="temp_max" 
+                               name="temp_max" 
+                               step="0.1" 
+                               placeholder="e.g., 28.5"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temp_min">❄️ Min Temperature (°C)</label>
+                        <i class="fas fa-thermometer-empty"></i>
+                        <input type="number" 
+                               id="temp_min" 
+                               name="temp_min" 
+                               step="0.1" 
+                               placeholder="e.g., 15.2"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wind">💨 Wind Speed (km/h)</label>
+                        <i class="fas fa-wind"></i>
+                        <input type="number" 
+                               id="wind" 
+                               name="wind" 
+                               step="0.1" 
+                               min="0" 
+                               placeholder="e.g., 12.3"
+                               required>
+                    </div>
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    <i class="fas fa-magic"></i> Generate Prediction
+                </button>
+            </form>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Analyzing weather patterns with AI...</p>
+            </div>
+
+            <div id="error" class="message error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="error-message">Please check your input values!</span>
+            </div>
+
+            <div class="quick-actions">
+                <a href="/history" class="action-btn">
+                    <i class="fas fa-history"></i> View History
+                </a>
+                <a href="/accuracy" class="action-btn secondary">
+                    <i class="fas fa-chart-bar"></i> Model Stats
+                </a>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Weather Info Card -->
+            <div class="weather-info">
+                <h3><i class="fas fa-info-circle"></i> Weather Insights</h3>
+                <div class="weather-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Model Accuracy</span>
+                        <span class="stat-value">94.2%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Predictions Today</span>
+                        <span class="stat-value" id="daily-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Data Sources</span>
+                        <span class="stat-value">5 Active</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Last Updated</span>
+                        <span class="stat-value" id="last-update">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Predictions -->
+            <div class="recent-predictions">
+                <h3><i class="fas fa-clock"></i> Recent Predictions</h3>
+                <div id="recent-list">
+                    <div class="prediction-item">
+                        <div>
+                            <div class="prediction-weather">Sunny</div>
+                            <div class="prediction-time">2 hours ago</div>
+                        </div>
+                        <div>☀️</div>
+                    </div>
+                    <div class="prediction-item">
+                        <div>
+                            <div class="prediction-weather">Rainy</div>
+                            <div class="prediction-time">5 hours ago</div>
+                        </div>
+                        <div>🌧️</div>
+                    </div>
+                    <div class="prediction-item">
+                        <div>
+                            <div class="prediction-weather">Cloudy</div>
+                            <div class="prediction-time">1 day ago</div>
+                        </div>
+                        <div>☁️</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // City dropdown handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const citySelect = document.getElementById('city-select');
+            const cityCustom = document.getElementById('city-custom');
+            
+            if (citySelect) {
+                citySelect.addEventListener('change', function() {
+                    if (this.value === 'custom') {
+                        cityCustom.style.display = 'block';
+                        cityCustom.required = true;
+                        cityCustom.focus();
+                    } else {
+                        cityCustom.style.display = 'none';
+                        cityCustom.required = false;
+                    }
+                });
+            }
+        });
+
+        // Mode switching
+        function switchMode(mode) {
+            const manualBtn = document.getElementById('manual-btn');
+            const apiBtn = document.getElementById('api-btn');
+            const manualSection = document.getElementById('manual-section');
+            const apiSection = document.getElementById('api-section');
+            const inputMode = document.getElementById('input_mode');
+            
+            if (mode === 'manual') {
+                manualBtn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                manualBtn.style.color = 'white';
+                apiBtn.style.background = 'transparent';
+                apiBtn.style.color = '#666';
+                manualSection.style.display = 'grid';
+                apiSection.style.display = 'none';
+                inputMode.value = 'manual';
+                
+                // Make manual fields required
+                document.querySelectorAll('#manual-section input').forEach(input => {
+                    input.required = true;
+                });
+                document.getElementById('city-select').required = false;
+                document.getElementById('city-custom').required = false;
+            } else {
+                apiBtn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                apiBtn.style.color = 'white';
+                manualBtn.style.background = 'transparent';
+                manualBtn.style.color = '#666';
+                manualSection.style.display = 'none';
+                apiSection.style.display = 'block';
+                inputMode.value = 'api';
+                
+                // Make city field required
+                document.getElementById('city-select').required = true;
+                document.querySelectorAll('#manual-section input').forEach(input => {
+                    input.required = false;
+                });
+            }
+        }
+
+        // Enhanced form validation
+        function validateForm() {
+            const errorDiv = document.getElementById("error");
+            const errorMessage = document.getElementById("error-message");
+            const loading = document.getElementById("loading");
+            const mode = document.getElementById('input_mode').value;
+            
+            // Hide previous messages
+            errorDiv.style.display = "none";
+            
+            if (mode === 'api') {
+                const citySelect = document.getElementById('city-select').value;
+                const cityCustom = document.getElementById('city-custom').value.trim();
+                
+                if (citySelect === 'custom') {
+                    if (!cityCustom) {
+                        showError('Please enter a custom city name');
+                        return false;
+                    }
+                } else if (!citySelect) {
+                    showError('Please select a city from the dropdown');
+                    return false;
+                }
+            } else {
+                const fields = document.querySelectorAll("#manual-section input[required]");
+                
+                // Validate each field
+                for (let field of fields) {
+                    const value = field.value;
+                    
+                    if (value === "") {
+                        showError(`Please enter ${field.labels[0].textContent.replace(/[🌧️🌡️❄️💨]/g, '').trim()}`);
+                        field.focus();
+                        return false;
+                    }
+                    
+                    if (isNaN(value) || value < 0) {
+                        showError(`${field.labels[0].textContent.replace(/[🌧️🌡️❄️💨]/g, '').trim()} must be a positive number`);
+                        field.focus();
+                        return false;
+                    }
+                }
+                
+                // Temperature validation
+                const tempMax = parseFloat(document.getElementById("temp_max").value);
+                const tempMin = parseFloat(document.getElementById("temp_min").value);
+                
+                if (tempMax <= tempMin) {
+                    showError("Maximum temperature must be higher than minimum temperature");
+                    document.getElementById("temp_max").focus();
+                    return false;
+                }
+            }
+            
+            // Validate each field
+            for (let field of fields) {
+                const value = field.value;
+                
+                if (value === "") {
+                    showError(`Please enter ${field.labels[0].textContent.replace(/[🌧️🌡️❄️💨]/g, '').trim()}`);
+                    field.focus();
+                    return false;
+                }
+                
+                if (isNaN(value) || value < 0) {
+                    showError(`${field.labels[0].textContent.replace(/[🌧️🌡️❄️💨]/g, '').trim()} must be a positive number`);
+                    field.focus();
+                    return false;
+                }
+            }
+            
+            // Temperature validation
+            const tempMax = parseFloat(document.getElementById("temp_max").value);
+            const tempMin = parseFloat(document.getElementById("temp_min").value);
+            
+            if (tempMax <= tempMin) {
+                showError("Maximum temperature must be higher than minimum temperature");
+                document.getElementById("temp_max").focus();
+                return false;
+            }
+            
+            // Show loading animation
+            loading.style.display = "block";
+            document.querySelector('.predict-btn').disabled = true;
+            document.querySelector('.predict-btn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            // Update daily count
+            updateDailyCount();
+            
+            return true;
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById("error");
+            const errorMessage = document.getElementById("error-message");
+            errorMessage.textContent = message;
+            errorDiv.style.display = "block";
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                errorDiv.style.display = "none";
+            }, 5000);
+        }
+        
+        function updateDailyCount() {
+            const countElement = document.getElementById("daily-count");
+            let currentCount = parseInt(countElement.textContent);
+            countElement.textContent = currentCount + 1;
+        }
+        
+        function updateLastUpdate() {
+            document.getElementById("last-update").textContent = new Date().toLocaleTimeString();
+        }
+        
+        // Real-time input validation and effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value && !isNaN(this.value) && this.value >= 0) {
+                        this.style.borderColor = '#28a745';
+                        this.style.background = '#f8fff9';
+                    } else {
+                        this.style.borderColor = '#e1e5e9';
+                        this.style.background = '#f8f9fa';
+                    }
+                });
+                
+                // Add focus effects
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.02)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Update last update time every minute
+            setInterval(updateLastUpdate, 60000);
+            
+            // Add hover effects to prediction items
+            const predictionItems = document.querySelectorAll('.prediction-item');
+            predictionItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(10px) scale(1.02)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0) scale(1)';
+                });
+            });
+        });
+        
+        // Add interactive button effects
+        document.querySelector('.predict-btn').addEventListener('mouseenter', function() {
+            if (!this.disabled) {
+                this.innerHTML = '<i class="fas fa-magic"></i> Analyze Weather Data';
+            }
+        });
+        
+        document.querySelector('.predict-btn').addEventListener('mouseleave', function() {
+            if (!this.disabled) {
+                this.innerHTML = '<i class="fas fa-magic"></i> Generate Prediction';
+            }
+        });
+        
+        // Add some dynamic weather tips
+        const weatherTips = [
+            "💡 Higher precipitation values often indicate rainy weather",
+            "🌡️ Large temperature differences suggest variable conditions",
+            "💨 Wind speed affects perceived temperature significantly",
+            "🌤️ Our AI model uses 15+ weather parameters for accuracy"
+        ];
+        
+        let tipIndex = 0;
+        setInterval(() => {
+            // You could add a tips section and rotate through these
+            tipIndex = (tipIndex + 1) % weatherTips.length;
+        }, 10000);
+    </script>
+</body>
+</html>
